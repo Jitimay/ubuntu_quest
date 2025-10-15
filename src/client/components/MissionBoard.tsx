@@ -1,0 +1,269 @@
+import { useState } from 'react';
+import { Mission, Village } from '../../shared/types/api';
+import { useUbuntuGame } from '../hooks/useUbuntuGame';
+
+interface MissionBoardProps {
+  missions: Mission[];
+  userVillage: Village;
+  completedMissions: string[];
+}
+
+const villageColors = {
+  'hope': 'from-green-400 to-emerald-600',
+  'green-earth': 'from-blue-400 to-green-600',
+  'wisdom': 'from-purple-400 to-blue-600'
+};
+
+const villageEmojis = {
+  'hope': '🌱',
+  'green-earth': '🌍',
+  'wisdom': '💡'
+};
+
+export const MissionBoard = ({ missions, userVillage, completedMissions }: MissionBoardProps) => {
+  const [selectedMission, setSelectedMission] = useState<Mission | null>(null);
+  const [proofText, setProofText] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const { submitProof } = useUbuntuGame();
+
+  // Filter missions for user's village
+  const villageMissions = missions.filter(mission => mission.village === userVillage);
+  const availableMissions = villageMissions.filter(mission => !completedMissions.includes(mission.id));
+  const completedMissionsList = villageMissions.filter(mission => completedMissions.includes(mission.id));
+
+  const handleSubmitProof = async () => {
+    if (!selectedMission || !proofText.trim()) return;
+
+    try {
+      setIsSubmitting(true);
+      setSubmitMessage(null);
+      
+      const result = await submitProof(selectedMission.id, proofText.trim());
+      
+      if (result.success) {
+        setSubmitMessage({ type: 'success', text: result.message });
+        setSelectedMission(null);
+        setProofText('');
+      } else {
+        setSubmitMessage({ type: 'error', text: result.message });
+      }
+    } catch (error) {
+      setSubmitMessage({ 
+        type: 'error', 
+        text: error instanceof Error ? error.message : 'Failed to submit proof' 
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const getProofTypeIcon = (proofType: string) => {
+    switch (proofType) {
+      case 'comment': return '💬';
+      case 'photo': return '📸';
+      case 'link': return '🔗';
+      default: return '📝';
+    }
+  };
+
+  const getProofTypeLabel = (proofType: string) => {
+    switch (proofType) {
+      case 'comment': return 'Text Description';
+      case 'photo': return 'Photo Evidence';
+      case 'link': return 'Link/Resource';
+      default: return 'Proof';
+    }
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto">
+      {/* Header */}
+      <div className="text-center mb-8">
+        <div className={`inline-flex items-center px-6 py-3 rounded-full bg-gradient-to-r ${villageColors[userVillage]} text-white mb-4`}>
+          <span className="text-2xl mr-3">{villageEmojis[userVillage]}</span>
+          <span className="font-bold text-lg capitalize">{userVillage.replace('-', ' ')} Village</span>
+        </div>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Daily Missions</h1>
+        <p className="text-gray-600">Complete missions to earn Ubuntu Tokens and strengthen your community</p>
+      </div>
+
+      {/* Available Missions */}
+      <div className="mb-12">
+        <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
+          <span className="mr-2">🎯</span>
+          Available Missions ({availableMissions.length})
+        </h2>
+        
+        {availableMissions.length === 0 ? (
+          <div className="bg-gray-50 rounded-lg p-8 text-center">
+            <div className="text-4xl mb-4">🎉</div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">All missions completed!</h3>
+            <p className="text-gray-600">Check back tomorrow for new missions, or explore other villages.</p>
+          </div>
+        ) : (
+          <div className="grid gap-6">
+            {availableMissions.map((mission) => (
+              <div key={mission.id} className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+                <div className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">{mission.title}</h3>
+                      <p className="text-gray-600 mb-3">{mission.description}</p>
+                      
+                      {mission.culturalElement && (
+                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3">
+                          <div className="flex items-center text-amber-800">
+                            <span className="mr-2">🌟</span>
+                            <span className="font-medium text-sm">Cultural Element:</span>
+                          </div>
+                          <p className="text-amber-700 text-sm mt-1">{mission.culturalElement}</p>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="ml-6 text-right">
+                      <div className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium mb-2">
+                        {mission.points} tokens
+                      </div>
+                      <div className="text-xs text-gray-500 flex items-center">
+                        <span className="mr-1">{getProofTypeIcon(mission.proofType)}</span>
+                        {getProofTypeLabel(mission.proofType)}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <button
+                    onClick={() => setSelectedMission(mission)}
+                    className="w-full bg-gradient-to-r from-green-500 to-blue-600 text-white py-2 px-4 rounded-lg font-medium hover:from-green-600 hover:to-blue-700 transition-all duration-200"
+                  >
+                    Start Mission
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Completed Missions */}
+      {completedMissionsList.length > 0 && (
+        <div className="mb-8">
+          <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center">
+            <span className="mr-2">✅</span>
+            Completed Missions ({completedMissionsList.length})
+          </h2>
+          
+          <div className="grid gap-4">
+            {completedMissionsList.map((mission) => (
+              <div key={mission.id} className="bg-gray-50 rounded-lg border border-gray-200 p-4 opacity-75">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-medium text-gray-900">{mission.title}</h3>
+                    <p className="text-sm text-gray-600">{mission.description}</p>
+                  </div>
+                  <div className="flex items-center text-green-600">
+                    <span className="mr-2">✓</span>
+                    <span className="text-sm font-medium">{mission.points} tokens earned</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Mission Submission Modal */}
+      {selectedMission && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-bold text-gray-900">Submit Mission Proof</h2>
+                <button
+                  onClick={() => {
+                    setSelectedMission(null);
+                    setProofText('');
+                    setSubmitMessage(null);
+                  }}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  ✕
+                </button>
+              </div>
+              
+              <div className="mb-6">
+                <h3 className="font-semibold text-gray-900 mb-2">{selectedMission.title}</h3>
+                <p className="text-gray-600 mb-4">{selectedMission.description}</p>
+                
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                  <div className="flex items-center text-blue-800 mb-2">
+                    <span className="mr-2">{getProofTypeIcon(selectedMission.proofType)}</span>
+                    <span className="font-medium">Required: {getProofTypeLabel(selectedMission.proofType)}</span>
+                  </div>
+                  <p className="text-blue-700 text-sm">
+                    Describe your good deed in detail. Include what you did, who it helped, and how it embodies the Ubuntu spirit.
+                  </p>
+                </div>
+              </div>
+              
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Proof of Completion
+                </label>
+                <textarea
+                  value={proofText}
+                  onChange={(e) => setProofText(e.target.value)}
+                  placeholder="Describe your good deed and its impact on the community..."
+                  className="w-full h-32 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                  disabled={isSubmitting}
+                />
+                <div className="text-xs text-gray-500 mt-1">
+                  Minimum 20 characters. Be specific about your actions and their community impact.
+                </div>
+              </div>
+              
+              {submitMessage && (
+                <div className={`mb-4 p-3 rounded-lg ${
+                  submitMessage.type === 'success' 
+                    ? 'bg-green-50 border border-green-200 text-green-800' 
+                    : 'bg-red-50 border border-red-200 text-red-800'
+                }`}>
+                  {submitMessage.text}
+                </div>
+              )}
+              
+              <div className="flex space-x-3">
+                <button
+                  onClick={() => {
+                    setSelectedMission(null);
+                    setProofText('');
+                    setSubmitMessage(null);
+                  }}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSubmitProof}
+                  disabled={isSubmitting || proofText.trim().length < 20}
+                  className="flex-1 bg-gradient-to-r from-green-500 to-blue-600 text-white py-2 px-4 rounded-lg font-medium hover:from-green-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? (
+                    <div className="flex items-center justify-center">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      Submitting...
+                    </div>
+                  ) : (
+                    `Submit for ${selectedMission.points} tokens`
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,158 @@
+{
+  "hope": [
+    {
+      "id": "hope_001",
+      "village": "hope",
+      "title": "Share Kirundi Wisdom",
+      "description": "Share a traditional Kirundi proverb and explain its meaning in modern context. Help preserve our cultural heritage while teaching others.",
+      "points": 15,
+      "proofType": "comment",
+      "culturalElement": "Kirundi proverb: 'Ubwoba si ubwenge' (Fear is not wisdom)",
+      "isActive": true
+    },
+    {
+      "id": "hope_002", 
+      "village": "hope",
+      "title": "Teach a Digital Skill",
+      "description": "Help someone learn a new digital skill - from basic smartphone use to advanced coding. Document your teaching session.",
+      "points": 20,
+      "proofType": "photo",
+      "culturalElement": "Ubuntu principle: Knowledge shared is knowledge multiplied",
+      "isActive": true
+    },
+    {
+      "id": "hope_003",
+      "village": "hope", 
+      "title": "Create Educational Content",
+      "description": "Write a simple tutorial or create educational content about something you know well. Share knowledge to empower others.",
+      "points": 25,
+      "proofType": "link",
+      "culturalElement": "Burundian value: Education as community wealth",
+      "isActive": true
+    },
+    {
+      "id": "hope_004",
+      "village": "hope",
+      "title": "Mentor Someone Today",
+      "description": "Spend time mentoring someone younger or less experienced. Share your story of growth and learning.",
+      "points": 30,
+      "proofType": "comment",
+      "culturalElement": "Ubuntu: 'I am because we are' - growth through guidance",
+      "isActive": true
+    },
+    {
+      "id": "hope_005",
+      "village": "hope",
+      "title": "Preserve Local History",
+      "description": "Document a piece of local history, tradition, or cultural practice. Help preserve community memory for future generations.",
+      "points": 35,
+      "proofType": "photo",
+      "culturalElement": "Burundian tradition: Oral history as living heritage",
+      "isActive": true
+    }
+  ],
+  "green-earth": [
+    {
+      "id": "green_001",
+      "village": "green-earth",
+      "title": "Plant for the Future",
+      "description": "Plant a tree, start a garden, or care for existing plants. Every seed planted is hope for tomorrow's harvest.",
+      "points": 20,
+      "proofType": "photo",
+      "culturalElement": "Burundian wisdom: 'The earth feeds those who feed it'",
+      "isActive": true
+    },
+    {
+      "id": "green_002",
+      "village": "green-earth", 
+      "title": "Community Clean-Up",
+      "description": "Organize or participate in cleaning your neighborhood, local park, or community space. Document the before and after.",
+      "points": 25,
+      "proofType": "photo",
+      "culturalElement": "Ubuntu principle: Collective responsibility for shared spaces",
+      "isActive": true
+    },
+    {
+      "id": "green_003",
+      "village": "green-earth",
+      "title": "Sustainable Practice Share",
+      "description": "Share a sustainable living tip or practice with your community. Help others reduce their environmental impact.",
+      "points": 15,
+      "proofType": "comment",
+      "culturalElement": "Traditional Burundian resource conservation methods",
+      "isActive": true
+    },
+    {
+      "id": "green_004",
+      "village": "green-earth",
+      "title": "Water Conservation Action",
+      "description": "Implement or teach water conservation techniques. Document your water-saving initiative and its impact.",
+      "points": 30,
+      "proofType": "photo",
+      "culturalElement": "Burundian respect for water as sacred resource",
+      "isActive": true
+    },
+    {
+      "id": "green_005",
+      "village": "green-earth",
+      "title": "Renewable Energy Education",
+      "description": "Learn about and share information on renewable energy solutions suitable for your community.",
+      "points": 25,
+      "proofType": "link",
+      "culturalElement": "Rural innovation: Solar solutions in African communities",
+      "isActive": true
+    }
+  ],
+  "wisdom": [
+    {
+      "id": "wisdom_001",
+      "village": "wisdom",
+      "title": "Bridge Digital Divide",
+      "description": "Help someone access or better use technology. Bridge the gap between digital natives and those learning.",
+      "points": 25,
+      "proofType": "comment",
+      "culturalElement": "Ubuntu: Technology as tool for collective advancement",
+      "isActive": true
+    },
+    {
+      "id": "wisdom_002",
+      "village": "wisdom",
+      "title": "Innovation Documentation",
+      "description": "Document a creative solution to a local problem. Share how innovation happens in everyday life.",
+      "points": 30,
+      "proofType": "photo",
+      "culturalElement": "Burundian ingenuity: Making much from little",
+      "isActive": true
+    },
+    {
+      "id": "wisdom_003",
+      "village": "wisdom",
+      "title": "Code for Community",
+      "description": "Write code, create an app, or contribute to open source projects that benefit your community.",
+      "points": 40,
+      "proofType": "link",
+      "culturalElement": "Technology as extension of Ubuntu philosophy",
+      "isActive": true
+    },
+    {
+      "id": "wisdom_004",
+      "village": "wisdom",
+      "title": "Digital Literacy Workshop",
+      "description": "Organize or participate in teaching digital skills to community members. Focus on practical, useful skills.",
+      "points": 35,
+      "proofType": "photo",
+      "culturalElement": "Knowledge sharing in traditional Burundian learning circles",
+      "isActive": true
+    },
+    {
+      "id": "wisdom_005",
+      "village": "wisdom",
+      "title": "Rural Tech Solution",
+      "description": "Identify and implement a technology solution for a rural or underserved community challenge.",
+      "points": 45,
+      "proofType": "link",
+      "culturalElement": "Connecting rural wisdom with modern innovation",
+      "isActive": true
+    }
+  ]
+}
