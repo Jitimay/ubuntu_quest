@@ -244,4 +244,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 *"Umuntu ni ubuntu" - A person is a person through other people*
 
-**Built with ❤️ for the Reddit & Kiro Community Games Challenge 2025**
+**Built with ❤️ for the Reddit & Kiro Community Games Challenge 2025**# ubuntu_quest
