@@ -12,6 +12,10 @@ export interface User {
   completedMissions: string[];
   joinDate: Date;
   level: number;
+  streak: number;
+  lastActiveDate: Date;
+  achievements: string[];
+  title?: string;
 }
 
 export interface Mission {
@@ -33,6 +37,12 @@ export interface UbuntuToken {
   mintDate: Date;
   validationScore: number;
   proofText?: string;
+  // Blockchain simulation
+  blockHash: string;
+  nonce: number;
+  previousHash: string;
+  difficulty: number;
+  miningTime: number;
 }
 
 export interface VillageStats {

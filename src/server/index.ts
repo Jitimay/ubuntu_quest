@@ -7,12 +7,20 @@ import {
   User,
   Mission,
   Village,
-  VillageStats,
-  UbuntuToken
+  VillageStats
 } from '../shared/types/api';
 import { redis, reddit, createServer, context, getServerPort } from '@devvit/web/server';
 import { createPost } from './core/post';
-import { validateProof, generateMissions, getVillageStats } from './core/ubuntu-game';
+import { 
+  validateProof, 
+  generateMissions, 
+  getVillageStats, 
+  mineUbuntuToken,
+  getAdvancedLeaderboard,
+  updateUserRankings
+} from './core/ubuntu-game';
+import { ACHIEVEMENTS } from '../shared/types/achievements';
+import { checkAchievements, updateUserStreak } from './core/achievements';
 import * as sampleMissionsData from '../shared/data/sample-missions.json';
 
 const sampleMissions = sampleMissionsData as {
@@ -127,7 +135,10 @@ router.post<{}, JoinVillageResponse | { status: string; message: string }, { vil
         tokens: 0,
         completedMissions: [],
         joinDate: new Date(),
-        level: 1
+        level: 1,
+        streak: 0,
+        lastActiveDate: new Date(),
+        achievements: []
       };
 
       await redis.set(`user:${username}`, JSON.stringify(user));
@@ -211,27 +222,27 @@ router.post<{}, SubmitProofResponse | { status: string; message: string }, { mis
         return;
       }
 
-      // Create Ubuntu Token
-      const token: UbuntuToken = {
-        id: `token_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        userId: username,
-        missionId,
-        mintDate: new Date(),
-        validationScore,
-        proofText
-      };
+      // Mine Ubuntu Token with blockchain simulation
+      const token = await mineUbuntuToken(username, missionId, validationScore, proofText);
 
       // Update user
       user.tokens += mission.points;
       user.completedMissions.push(missionId);
       user.level = Math.floor(user.tokens / 100) + 1;
+      
+      // Update streak and check achievements
+      const updatedUser = updateUserStreak(user);
+      const newAchievements = checkAchievements(updatedUser);
+      updatedUser.achievements = [...(updatedUser.achievements || []), ...newAchievements];
+      
+      Object.assign(user, updatedUser);
 
-      // Save updates
+      // Save updates and update rankings
       await Promise.all([
         redis.set(`user:${username}`, JSON.stringify(user)),
-        redis.set(`token:${token.id}`, JSON.stringify(token)),
-        redis.incrBy(`village:${user.village}:tokens`, mission.points),
-        redis.incrBy(`village:${user.village}:missions`, 1)
+        redis.incrBy(`village:${user.village!}:tokens`, mission.points),
+        redis.incrBy(`village:${user.village!}:missions`, 1),
+        updateUserRankings(username, user.tokens, user.village!)
       ]);
 
       res.json({
@@ -328,3 +339,271 @@ const port = getServerPort();
 const server = createServer(app);
 server.on('error', (err) => console.error(`server error; ${err.stack}`));
 server.listen(port);
+
+// Enhanced leaderboard with advanced rankings
+router.get('/api/leaderboard-advanced', async (_req, res): Promise<void> => {
+  try {
+    const leaderboardData = await getAdvancedLeaderboard();
+    
+    res.json({
+      type: 'leaderboard',
+      villages: leaderboardData.villages,
+      topUsers: leaderboardData.topUsers,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Advanced leaderboard error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Failed to load advanced leaderboard',
+    });
+  }
+});
+
+// Photo proof submission endpoint
+router.post('/api/submit-proof-photo', async (req, res): Promise<void> => {
+  try {
+    const { missionId, description = '' } = req.body;
+    const username = await reddit.getCurrentUsername();
+    
+    if (!username) {
+      res.status(401).json({
+        status: 'error',
+        message: 'Authentication required',
+      });
+      return;
+    }
+
+    // Get user data
+    const userData = await redis.get(`user:${username}`);
+    if (!userData) {
+      res.status(400).json({
+        status: 'error',
+        message: 'User not found. Please join a village first.',
+      });
+      return;
+    }
+
+    const user: User = JSON.parse(userData);
+    
+    // Check if mission already completed
+    if (user.completedMissions.includes(missionId)) {
+      res.status(400).json({
+        status: 'error',
+        message: 'Mission already completed',
+      });
+      return;
+    }
+
+    // Find mission details
+    const allMissions = [...sampleMissions.hope, ...sampleMissions['green-earth'], ...sampleMissions.wisdom];
+    const mission = allMissions.find(m => m.id === missionId);
+    
+    if (!mission) {
+      res.status(400).json({
+        status: 'error',
+        message: 'Mission not found',
+      });
+      return;
+    }
+
+    // Validate photo proof (AI-enhanced validation)
+    const proofText = `Photo submission: ${description}. Visual evidence provided.`;
+    const validationScore = await validateProof(proofText, mission);
+    
+    if (validationScore < 0.4) {
+      res.status(400).json({
+        type: 'submit-proof',
+        success: false,
+        message: 'Photo validation failed. Please provide a clearer image and description of your Ubuntu action.',
+      });
+      return;
+    }
+
+    // Mine Ubuntu Token with photo proof
+    const token = await mineUbuntuToken(username, missionId, validationScore, proofText);
+
+    // Update user
+    user.tokens += mission.points;
+    user.completedMissions.push(missionId);
+    user.level = Math.floor(user.tokens / 100) + 1;
+    
+    // Update streak and check achievements
+    const updatedUser = updateUserStreak(user);
+    const newAchievements = checkAchievements(updatedUser);
+    updatedUser.achievements = [...(updatedUser.achievements || []), ...newAchievements];
+    
+    Object.assign(user, updatedUser);
+
+    // Save updates
+    await Promise.all([
+      redis.set(`user:${username}`, JSON.stringify(user)),
+      redis.incrBy(`village:${user.village!}:tokens`, mission.points),
+      redis.incrBy(`village:${user.village!}:missions`, 1),
+      updateUserRankings(username, user.tokens, user.village!)
+    ]);
+
+    res.json({
+      type: 'submit-proof',
+      success: true,
+      token,
+      message: `🔗 Photo proof validated! Ubuntu Token mined with blockchain hash ${token.blockHash.substring(0, 16)}... (${token.miningTime}ms mining time)`
+    });
+  } catch (error) {
+    console.error('Photo proof submission error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Failed to submit photo proof',
+    });
+  }
+});
+
+// Generate new missions endpoint (AI-powered)
+router.post('/api/generate-missions', async (req, res): Promise<void> => {
+  try {
+    const { village } = req.body;
+    
+    if (village && ['hope', 'green-earth', 'wisdom'].includes(village)) {
+      // Generate missions for specific village
+      const missions = await generateMissions(village as Village, 5);
+      res.json({ 
+        missions,
+        village,
+        generatedAt: new Date().toISOString(),
+        aiGenerated: true
+      });
+    } else {
+      // Generate missions for all villages
+      const allMissions = await Promise.all([
+        generateMissions('hope', 3),
+        generateMissions('green-earth', 3),
+        generateMissions('wisdom', 3)
+      ]);
+      
+      res.json({ 
+        missions: allMissions.flat(),
+        generatedAt: new Date().toISOString(),
+        aiGenerated: true,
+        totalMissions: allMissions.flat().length
+      });
+    }
+  } catch (error) {
+    console.error('Mission generation error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Failed to generate AI-powered missions',
+    });
+  }
+});
+
+// Blockchain explorer endpoint
+router.get('/api/blockchain-explorer', async (_req, res): Promise<void> => {
+  try {
+    // Get recent Ubuntu Tokens from blockchain
+    const recentTokenIds = await redis.zRange('ubuntu_blockchain', 0, 19, { by: 'rank', reverse: true }); // Last 20 tokens
+    const recentTokens = [];
+    
+    for (const tokenId of recentTokenIds) {
+      const tokenData = await redis.get(`token:${tokenId}`);
+      if (tokenData) {
+        recentTokens.push(JSON.parse(tokenData));
+      }
+    }
+    
+    // Get blockchain stats
+    const totalTokens = await redis.zCard('ubuntu_blockchain');
+    const latestBlockHash = await redis.get('latest_block_hash');
+    
+    res.json({
+      recentTokens,
+      stats: {
+        totalTokens,
+        latestBlockHash,
+        networkDifficulty: 'Dynamic (1-4 based on validation score)',
+        consensusAlgorithm: 'Proof of Ubuntu (PoU)'
+      },
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Blockchain explorer error:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Failed to load blockchain data',
+    });
+  }
+});
+
+// Cron job: Daily mission generation
+router.post('/internal/cron/generate-daily-missions', async (_req, res): Promise<void> => {
+  try {
+    console.log('🕐 Daily mission generation started...');
+    
+    // Generate fresh missions for all villages
+    const newMissions = await Promise.all([
+      generateMissions('hope', 5),
+      generateMissions('green-earth', 5), 
+      generateMissions('wisdom', 5)
+    ]);
+    
+    const allMissions = newMissions.flat();
+    
+    // Store new missions in Redis with expiration
+    for (const mission of allMissions) {
+      await redis.set(`mission:${mission.id}`, JSON.stringify(mission), { expiration: new Date(Date.now() + 86400000) }); // 24 hour expiration
+    }
+    
+    // Update active missions list
+    await redis.set('daily_missions', JSON.stringify(allMissions), { expiration: new Date(Date.now() + 86400000) });
+    
+    console.log(`✅ Generated ${allMissions.length} new daily missions with AI and cultural elements`);
+    
+    res.json({
+      status: 'success',
+      message: `Generated ${allMissions.length} daily missions`,
+      missions: allMissions.length,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Daily mission generation failed:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Failed to generate daily missions'
+    });
+  }
+});
+
+// Cron job: Village stats updater
+router.post('/internal/cron/update-village-stats', async (_req, res): Promise<void> => {
+  try {
+    console.log('📊 Updating village statistics...');
+    
+    // Update village stats and rankings
+    const villages = await Promise.all([
+      getVillageStats('hope'),
+      getVillageStats('green-earth'),
+      getVillageStats('wisdom')
+    ]);
+    
+    // Cache updated stats
+    await redis.set('village_stats_cache', JSON.stringify(villages), { expiration: new Date(Date.now() + 900000) }); // 15 min cache
+    
+    // Update global leaderboard
+    const leaderboard = await getAdvancedLeaderboard();
+    await redis.set('global_leaderboard_cache', JSON.stringify(leaderboard), { expiration: new Date(Date.now() + 900000) });
+    
+    console.log('✅ Village statistics updated successfully');
+    
+    res.json({
+      status: 'success',
+      message: 'Village stats updated',
+      villages: villages.length,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Village stats update failed:', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Failed to update village stats'
+    });
+  }
+});

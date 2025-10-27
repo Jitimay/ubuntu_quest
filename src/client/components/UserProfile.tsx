@@ -1,26 +1,35 @@
 import { User } from '../../shared/types/api';
+import { ACHIEVEMENTS } from '../../shared/types/achievements';
+import { ProgressRing } from './ProgressRing';
+
+import { VillageStats, Mission, UbuntuToken } from '../../shared/types/api';
+import { ImpactDashboard } from './ImpactDashboard';
+import { MissionHistory } from './MissionHistory';
 
 interface UserProfileProps {
   user: User;
+  villages?: VillageStats[];
+  allMissions?: Mission[];
+  userTokens?: UbuntuToken[];
 }
 
-export const UserProfile = ({ user }: UserProfileProps) => {
+export const UserProfile = ({ user, villages = [], allMissions = [], userTokens = [] }: UserProfileProps) => {
   const villageInfo = {
-    hope: { 
-      name: 'Hope Village', 
-      emoji: '🌱', 
+    hope: {
+      name: 'Hope Village',
+      emoji: '🌱',
       color: 'from-green-400 to-emerald-600',
       focus: 'Education & Knowledge Sharing'
     },
-    'green-earth': { 
-      name: 'Green Earth Village', 
-      emoji: '🌍', 
+    'green-earth': {
+      name: 'Green Earth Village',
+      emoji: '🌍',
       color: 'from-emerald-400 to-teal-600',
       focus: 'Environment & Sustainability'
     },
-    wisdom: { 
-      name: 'Wisdom Village', 
-      emoji: '💡', 
+    wisdom: {
+      name: 'Wisdom Village',
+      emoji: '💡',
       color: 'from-blue-400 to-indigo-600',
       focus: 'Technology & Innovation'
     }
@@ -30,40 +39,36 @@ export const UserProfile = ({ user }: UserProfileProps) => {
   const joinDate = new Date(user.joinDate).toLocaleDateString();
   const tokensToNextLevel = ((user.level) * 100) - user.tokens;
   const progressToNextLevel = (user.tokens % 100) / 100 * 100;
+  const currentStreak = user.streak || 0;
+  const streakEmoji = currentStreak >= 7 ? '🔥' : currentStreak >= 3 ? '⚡' : '📅';
 
-  const achievements = [
-    {
-      id: 'first-mission',
-      name: 'First Steps',
-      description: 'Complete your first mission',
-      emoji: '🎯',
-      unlocked: user.completedMissions.length >= 1
-    },
-    {
-      id: 'ubuntu-warrior',
-      name: 'Ubuntu Warrior',
-      description: 'Complete 5 missions',
-      emoji: '⚔️',
-      unlocked: user.completedMissions.length >= 5
-    },
-    {
-      id: 'community-builder',
-      name: 'Community Builder',
-      description: 'Earn 100 Ubuntu Tokens',
-      emoji: '🏗️',
-      unlocked: user.tokens >= 100
-    },
-    {
-      id: 'wisdom-keeper',
-      name: 'Wisdom Keeper',
-      description: 'Complete 10 missions',
-      emoji: '📚',
-      unlocked: user.completedMissions.length >= 10
+  const checkAchievement = (achievement: any) => {
+    switch (achievement.requirement.type) {
+      case 'missions':
+        return user.completedMissions.length >= achievement.requirement.value;
+      case 'tokens':
+        return user.tokens >= achievement.requirement.value;
+      case 'streak':
+        return (user.streak || 0) >= achievement.requirement.value;
+      case 'village_rank':
+        // This would need village ranking data - simplified for now
+        return false;
+      default:
+        return false;
     }
-  ];
+  };
+
+  const achievements = ACHIEVEMENTS.map(achievement => ({
+    ...achievement,
+    unlocked: checkAchievement(achievement)
+  }));
 
   return (
     <div className="max-w-4xl mx-auto">
+      {/* Impact Dashboard */}
+      {villages.length > 0 && (
+        <ImpactDashboard user={user} villages={villages} />
+      )}
       {/* Profile Header */}
       <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-8">
         {village && (
@@ -79,7 +84,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
                   <p className="opacity-75">{village.focus}</p>
                 </div>
               </div>
-              
+
               <div className="text-right">
                 <div className="text-4xl font-bold mb-1">Level {user.level}</div>
                 <div className="text-sm opacity-90">Ubuntu Warrior</div>
@@ -87,9 +92,9 @@ export const UserProfile = ({ user }: UserProfileProps) => {
             </div>
           </div>
         )}
-        
+
         <div className="p-6">
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-4 gap-6">
             <div className="text-center">
               <div className="text-3xl font-bold text-orange-500 mb-2">{user.tokens}</div>
               <div className="text-gray-600">Ubuntu Tokens</div>
@@ -97,6 +102,13 @@ export const UserProfile = ({ user }: UserProfileProps) => {
             <div className="text-center">
               <div className="text-3xl font-bold text-blue-500 mb-2">{user.completedMissions.length}</div>
               <div className="text-gray-600">Missions Completed</div>
+            </div>
+            <div className="text-center">
+              <div className="flex items-center justify-center text-3xl font-bold text-purple-500 mb-2">
+                <span className="mr-2">{streakEmoji}</span>
+                {currentStreak}
+              </div>
+              <div className="text-gray-600">Day Streak</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold text-green-500 mb-2">{joinDate}</div>
@@ -108,24 +120,33 @@ export const UserProfile = ({ user }: UserProfileProps) => {
 
       {/* Level Progress */}
       <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Level Progress</h2>
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium text-gray-700">Level {user.level}</span>
-          <span className="text-sm font-medium text-gray-700">Level {user.level + 1}</span>
+        <h2 className="text-xl font-bold text-gray-900 mb-6">Level Progress</h2>
+        <div className="flex items-center justify-center mb-6">
+          <ProgressRing 
+            progress={progressToNextLevel} 
+            color="#3B82F6"
+            size={150}
+          >
+            <div className="text-center">
+              <div className="text-2xl font-bold text-gray-900">Level {user.level}</div>
+              <div className="text-sm text-gray-600">{user.tokens % 100}/100</div>
+            </div>
+          </ProgressRing>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
-          <div 
-            className="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full transition-all duration-300" 
-            style={{ width: `${progressToNextLevel}%` }}
-          ></div>
-        </div>
-        <p className="text-sm text-gray-600">
-          {tokensToNextLevel > 0 
+        <p className="text-center text-sm text-gray-600">
+          {tokensToNextLevel > 0
             ? `${tokensToNextLevel} more tokens needed for next level`
             : 'Ready to level up!'
           }
         </p>
       </div>
+
+      {/* Mission History */}
+      <MissionHistory 
+        completedMissions={user.completedMissions}
+        allMissions={allMissions}
+        tokens={userTokens}
+      />
 
       {/* Achievements */}
       <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
@@ -134,25 +155,22 @@ export const UserProfile = ({ user }: UserProfileProps) => {
           {achievements.map((achievement) => (
             <div
               key={achievement.id}
-              className={`p-4 rounded-lg border-2 transition-all duration-200 ${
-                achievement.unlocked
-                  ? 'border-green-200 bg-green-50'
-                  : 'border-gray-200 bg-gray-50 opacity-60'
-              }`}
+              className={`p-4 rounded-lg border-2 transition-all duration-200 ${achievement.unlocked
+                ? 'border-green-200 bg-green-50'
+                : 'border-gray-200 bg-gray-50 opacity-60'
+                }`}
             >
               <div className="flex items-center space-x-3">
                 <div className={`text-2xl ${achievement.unlocked ? '' : 'grayscale'}`}>
-                  {achievement.emoji}
+                  {achievement.icon}
                 </div>
                 <div className="flex-1">
-                  <h3 className={`font-semibold ${
-                    achievement.unlocked ? 'text-green-800' : 'text-gray-600'
-                  }`}>
-                    {achievement.name}
+                  <h3 className={`font-semibold ${achievement.unlocked ? 'text-green-800' : 'text-gray-600'
+                    }`}>
+                    {achievement.title}
                   </h3>
-                  <p className={`text-sm ${
-                    achievement.unlocked ? 'text-green-600' : 'text-gray-500'
-                  }`}>
+                  <p className={`text-sm ${achievement.unlocked ? 'text-green-600' : 'text-gray-500'
+                    }`}>
                     {achievement.description}
                   </p>
                 </div>
@@ -176,7 +194,7 @@ export const UserProfile = ({ user }: UserProfileProps) => {
           "I am because we are" - Your individual actions strengthen the entire community.
         </p>
         <p className="text-gray-300">
-          Every mission you complete, every token you earn, and every good deed you do 
+          Every mission you complete, every token you earn, and every good deed you do
           contributes to the collective well-being of all villages.
         </p>
       </div>

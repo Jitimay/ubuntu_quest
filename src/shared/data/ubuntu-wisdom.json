@@ -1,0 +1,83 @@
+{
+  "ubuntu_principles": [
+    {
+      "principle": "I am because we are",
+      "description": "Our humanity is defined through our relationships and connections with others",
+      "application": "Every mission you complete strengthens the entire community",
+      "example": "When you teach someone a skill, both you and they become more capable"
+    },
+    {
+      "principle": "Collective responsibility",
+      "description": "We all share responsibility for our community's wellbeing",
+      "application": "Your village's success depends on every member's contributions",
+      "example": "Environmental missions help everyone breathe cleaner air"
+    },
+    {
+      "principle": "Shared humanity",
+      "description": "Despite our differences, we are all fundamentally connected",
+      "application": "Help others regardless of their background or village",
+      "example": "Knowledge shared across villages benefits the entire Ubuntu community"
+    },
+    {
+      "principle": "Compassionate action",
+      "description": "True strength comes from helping others, not competing against them",
+      "application": "Focus on impact and service rather than just earning tokens",
+      "example": "The most rewarding missions are those that genuinely help someone"
+    },
+    {
+      "principle": "Community over individual",
+      "description": "Individual success means nothing if the community suffers",
+      "application": "Celebrate your village's achievements as much as your own",
+      "example": "A village that works together always outperforms individual efforts"
+    }
+  ],
+  "daily_reflections": [
+    {
+      "question": "How did my actions today strengthen my community?",
+      "purpose": "Reflect on the broader impact of your missions"
+    },
+    {
+      "question": "What can I learn from others in my village?",
+      "purpose": "Stay humble and open to learning from fellow Ubuntu warriors"
+    },
+    {
+      "question": "How can I help someone who is struggling?",
+      "purpose": "Look for opportunities to practice Ubuntu in daily life"
+    },
+    {
+      "question": "What knowledge do I have that could benefit others?",
+      "purpose": "Identify ways to share your skills and experience"
+    },
+    {
+      "question": "How can our village better serve the global community?",
+      "purpose": "Think beyond local impact to worldwide Ubuntu connections"
+    }
+  ],
+  "wisdom_quotes": [
+    {
+      "quote": "A person is a person through other people",
+      "source": "Ubuntu Philosophy",
+      "meaning": "Our identity and worth come from our relationships and how we treat others"
+    },
+    {
+      "quote": "If you want to go fast, go alone. If you want to go far, go together",
+      "source": "African Proverb",
+      "meaning": "Sustainable progress requires community cooperation and mutual support"
+    },
+    {
+      "quote": "The best way to take care of the future is to take care of the present moment",
+      "source": "Ubuntu Wisdom",
+      "meaning": "Focus on doing good deeds today rather than worrying about distant goals"
+    },
+    {
+      "quote": "We are not going to be able to operate our Spaceship Earth successfully nor for much longer unless we see it as a whole spaceship and our fate as common",
+      "source": "Buckminster Fuller (Ubuntu Spirit)",
+      "meaning": "Global challenges require global Ubuntu - we must work together as one human family"
+    },
+    {
+      "quote": "No one has ever become poor by giving",
+      "source": "Ubuntu Teaching",
+      "meaning": "Generosity and service to others enriches both giver and receiver"
+    }
+  ]
+}

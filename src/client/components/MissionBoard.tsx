@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { Mission, Village } from '../../shared/types/api';
 import { useUbuntuGame } from '../hooks/useUbuntuGame';
+import { MissionTimer } from './MissionTimer';
+import { MissionFilters } from './MissionFilters';
+import { DailyChallenge } from './DailyChallenge';
+import { UbuntuWisdom } from './UbuntuWisdom';
 
 interface MissionBoardProps {
   missions: Mission[];
@@ -25,11 +29,15 @@ export const MissionBoard = ({ missions, userVillage, completedMissions }: Missi
   const [proofText, setProofText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [filteredMissions, setFilteredMissions] = useState<Mission[]>([]);
   const { submitProof } = useUbuntuGame();
 
   // Filter missions for user's village
   const villageMissions = missions.filter(mission => mission.village === userVillage);
-  const availableMissions = villageMissions.filter(mission => !completedMissions.includes(mission.id));
+  const allAvailableMissions = villageMissions.filter(mission => !completedMissions.includes(mission.id));
+  const availableMissions = filteredMissions.length > 0 ? 
+    filteredMissions.filter(mission => !completedMissions.includes(mission.id)) : 
+    allAvailableMissions;
   const completedMissionsList = villageMissions.filter(mission => completedMissions.includes(mission.id));
 
   const handleSubmitProof = async () => {
@@ -76,6 +84,12 @@ export const MissionBoard = ({ missions, userVillage, completedMissions }: Missi
     }
   };
 
+  const getDifficultyInfo = (points: number) => {
+    if (points <= 20) return { level: 'Easy', color: 'bg-green-100 text-green-800', emoji: '🟢' };
+    if (points <= 35) return { level: 'Medium', color: 'bg-yellow-100 text-yellow-800', emoji: '🟡' };
+    return { level: 'Hard', color: 'bg-red-100 text-red-800', emoji: '🔴' };
+  };
+
   return (
     <div className="max-w-4xl mx-auto">
       {/* Header */}
@@ -85,8 +99,25 @@ export const MissionBoard = ({ missions, userVillage, completedMissions }: Missi
           <span className="font-bold text-lg capitalize">{userVillage.replace('-', ' ')} Village</span>
         </div>
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Daily Missions</h1>
-        <p className="text-gray-600">Complete missions to earn Ubuntu Tokens and strengthen your community</p>
+        <p className="text-gray-600 mb-3">Complete missions to earn Ubuntu Tokens and strengthen your community</p>
+        <MissionTimer className="justify-center" />
       </div>
+
+      {/* Ubuntu Wisdom */}
+      <UbuntuWisdom />
+
+      {/* Daily Challenge */}
+      <DailyChallenge 
+        userVillage={userVillage}
+        completedMissions={completedMissions}
+        onMissionSelect={setSelectedMission}
+      />
+
+      {/* Mission Filters */}
+      <MissionFilters 
+        missions={allAvailableMissions} 
+        onFilteredMissions={setFilteredMissions} 
+      />
 
       {/* Available Missions */}
       <div className="mb-12">
@@ -123,8 +154,14 @@ export const MissionBoard = ({ missions, userVillage, completedMissions }: Missi
                     </div>
                     
                     <div className="ml-6 text-right">
-                      <div className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium mb-2">
-                        {mission.points} tokens
+                      <div className="flex flex-col space-y-2 mb-2">
+                        <div className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+                          {mission.points} tokens
+                        </div>
+                        <div className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyInfo(mission.points).color}`}>
+                          <span className="mr-1">{getDifficultyInfo(mission.points).emoji}</span>
+                          {getDifficultyInfo(mission.points).level}
+                        </div>
                       </div>
                       <div className="text-xs text-gray-500 flex items-center">
                         <span className="mr-1">{getProofTypeIcon(mission.proofType)}</span>

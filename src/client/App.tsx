@@ -4,6 +4,7 @@ import { MissionBoard } from './components/MissionBoard';
 import { Leaderboard } from './components/Leaderboard';
 import { UserProfile } from './components/UserProfile';
 import { useUbuntuGame } from './hooks/useUbuntuGame';
+import { Village } from '../shared/types/api';
 
 type GameView = 'village-selection' | 'missions' | 'leaderboard' | 'profile';
 

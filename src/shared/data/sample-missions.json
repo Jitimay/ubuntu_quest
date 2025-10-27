@@ -7,7 +7,7 @@
       "description": "Share a traditional Kirundi proverb and explain its meaning in modern context. Help preserve our cultural heritage while teaching others.",
       "points": 15,
       "proofType": "comment",
-      "culturalElement": "Kirundi proverb: 'Ubwoba si ubwenge' (Fear is not wisdom)",
+      "culturalElement": "Ubuntu wisdom: Courage and understanding lead to true wisdom",
       "isActive": true
     },
     {
@@ -17,7 +17,7 @@
       "description": "Help someone learn a new digital skill - from basic smartphone use to advanced coding. Document your teaching session.",
       "points": 20,
       "proofType": "photo",
-      "culturalElement": "Ubuntu principle: Knowledge shared is knowledge multiplied",
+      "culturalElement": "Ubuntu principle: When we teach others, we all become stronger",
       "isActive": true
     },
     {
@@ -27,7 +27,7 @@
       "description": "Write a simple tutorial or create educational content about something you know well. Share knowledge to empower others.",
       "points": 25,
       "proofType": "link",
-      "culturalElement": "Burundian value: Education as community wealth",
+      "culturalElement": "Ubuntu value: Education shared enriches the entire community",
       "isActive": true
     },
     {
@@ -37,7 +37,7 @@
       "description": "Spend time mentoring someone younger or less experienced. Share your story of growth and learning.",
       "points": 30,
       "proofType": "comment",
-      "culturalElement": "Ubuntu: 'I am because we are' - growth through guidance",
+      "culturalElement": "Ubuntu: We grow stronger when we help others grow",
       "isActive": true
     },
     {
@@ -47,7 +47,7 @@
       "description": "Document a piece of local history, tradition, or cultural practice. Help preserve community memory for future generations.",
       "points": 35,
       "proofType": "photo",
-      "culturalElement": "Burundian tradition: Oral history as living heritage",
+      "culturalElement": "Ubuntu tradition: Stories and history connect us across generations",
       "isActive": true
     }
   ],

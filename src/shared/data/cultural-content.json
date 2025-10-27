@@ -1,0 +1,105 @@
+{
+  "kirundi_proverbs": [
+    {
+      "kirundi": "Ubwoba si ubwenge",
+      "english": "Fear is not wisdom",
+      "meaning": "True wisdom comes from courage and understanding, not from being afraid to act or learn."
+    },
+    {
+      "kirundi": "Umuntu ni ubuntu",
+      "english": "A person is a person through other people",
+      "meaning": "Our humanity is defined by our relationships and how we treat others in our community."
+    },
+    {
+      "kirundi": "Uburyo bw'umugani ni ubwoba",
+      "english": "The way of the coward is fear",
+      "meaning": "Cowardice leads to missed opportunities and prevents us from helping our community."
+    },
+    {
+      "kirundi": "Ubwiyunge ni ubwoba bw'ubwoba",
+      "english": "Humility is the fear of fear itself",
+      "meaning": "True humility comes from overcoming our fears and serving others selflessly."
+    },
+    {
+      "kirundi": "Umugani w'ubuntu ni ukwihangana",
+      "english": "The story of Ubuntu is patience",
+      "meaning": "Building community and helping others requires patience and persistent effort."
+    }
+  ],
+  "cultural_values": [
+    {
+      "value": "Ubuntu",
+      "description": "The fundamental belief that 'I am because we are' - our interconnectedness defines our humanity",
+      "application": "Every action should consider its impact on the community"
+    },
+    {
+      "value": "Ubushingantahe",
+      "description": "The tradition of wise mediators who resolve conflicts through dialogue and understanding",
+      "application": "Seek peaceful solutions and help others resolve their differences"
+    },
+    {
+      "value": "Ubusabane",
+      "description": "The practice of collective work and mutual assistance in community projects",
+      "application": "Work together on missions and support other village members"
+    },
+    {
+      "value": "Ubwiyunge",
+      "description": "Humility and respect for others, especially elders and community leaders",
+      "application": "Approach missions with humility and respect for those you're helping"
+    },
+    {
+      "value": "Ubwoba bw'Imana",
+      "description": "Reverence for the divine and respect for the sacred in daily life",
+      "application": "Treat every good deed as sacred and meaningful"
+    }
+  ],
+  "traditional_practices": [
+    {
+      "practice": "Kuraguza ubwoba",
+      "description": "The practice of sharing wisdom and stories to educate the community",
+      "modern_application": "Share knowledge and teach others through missions"
+    },
+    {
+      "practice": "Gusabana",
+      "description": "Collective farming and community work projects",
+      "modern_application": "Participate in environmental and community improvement missions"
+    },
+    {
+      "practice": "Kubana",
+      "description": "Living together in harmony and supporting each other",
+      "modern_application": "Support your village members and collaborate on missions"
+    },
+    {
+      "practice": "Kwihangana",
+      "description": "Patience and perseverance in the face of challenges",
+      "modern_application": "Continue completing missions even when they're difficult"
+    },
+    {
+      "practice": "Gufasha",
+      "description": "The obligation to help others in need without expecting reward",
+      "modern_application": "Complete missions to help others, not just for tokens"
+    }
+  ],
+  "seasonal_wisdom": [
+    {
+      "season": "Itumba (Dry Season)",
+      "wisdom": "Even in dry times, the community must share water and resources",
+      "mission_theme": "Conservation and resource sharing"
+    },
+    {
+      "season": "Itumba ry'amazi (Rainy Season)",
+      "wisdom": "When abundance comes, prepare for the dry season ahead",
+      "mission_theme": "Preparation and sustainable practices"
+    },
+    {
+      "season": "Urugarama (Harvest Time)",
+      "wisdom": "The harvest belongs to all who worked the fields",
+      "mission_theme": "Sharing knowledge and celebrating community achievements"
+    },
+    {
+      "season": "Uruhinja (Planting Season)",
+      "wisdom": "Plant seeds of kindness that will grow into community strength",
+      "mission_theme": "Starting new initiatives and teaching others"
+    }
+  ]
+}

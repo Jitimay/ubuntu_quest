@@ -1,10 +1,16 @@
-import { VillageStats } from '../../shared/types/api';
+import { VillageStats, User } from '../../shared/types/api';
 
 interface LeaderboardProps {
   villages: VillageStats[];
+  topUsers?: Array<{
+    username: string;
+    village: 'hope' | 'green-earth' | 'wisdom';
+    tokens: number;
+    level: number;
+  }>;
 }
 
-export const Leaderboard = ({ villages }: LeaderboardProps) => {
+export const Leaderboard = ({ villages, topUsers = [] }: LeaderboardProps) => {
   const sortedVillages = [...villages].sort((a, b) => b.totalTokens - a.totalTokens);
 
   const villageInfo = {
@@ -155,6 +161,50 @@ export const Leaderboard = ({ villages }: LeaderboardProps) => {
           );
         })}
       </div>
+
+      {/* Top Users */}
+      {topUsers.length > 0 && (
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">Top Ubuntu Warriors</h2>
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div className="p-6">
+              <div className="space-y-4">
+                {topUsers.map((user, index) => {
+                  const villageInfo = {
+                    hope: { emoji: '🌱', color: 'text-green-600' },
+                    'green-earth': { emoji: '🌍', color: 'text-blue-600' },
+                    wisdom: { emoji: '💡', color: 'text-purple-600' }
+                  };
+                  const info = villageInfo[user.village];
+                  
+                  return (
+                    <div key={user.username} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                      <div className="flex items-center space-x-4">
+                        <div className="text-2xl font-bold text-gray-400">
+                          {index + 1}
+                        </div>
+                        <div className={`text-2xl ${info.color}`}>
+                          {info.emoji}
+                        </div>
+                        <div>
+                          <div className="font-semibold text-gray-900">{user.username}</div>
+                          <div className="text-sm text-gray-600 capitalize">
+                            {user.village.replace('-', ' ')} Village
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-bold text-gray-900">{user.tokens}</div>
+                        <div className="text-sm text-gray-600">Level {user.level}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Ubuntu Message */}
       <div className="mt-12 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl p-8 text-center">
