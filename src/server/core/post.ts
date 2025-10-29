@@ -12,8 +12,8 @@ export const createPost = async () => {
       appDisplayName: 'UbuntuQuest',
       backgroundUri: 'default-splash.png',
       buttonLabel: '🌍 Join the Ubuntu Journey',
-      description: '"I am because we are" - Build community through collective good deeds. Join a village, complete missions, earn Ubuntu Tokens, and make a real-world impact together.',
-      entryUri: 'index.html',
+      description:
+        '"I am because we are" - Build community through collective good deeds. Join a village, complete missions, earn Ubuntu Tokens, and make a real-world impact together.',
       heading: 'UbuntuQuest: Community Impact Game',
       appIconUri: 'default-icon.png',
     },

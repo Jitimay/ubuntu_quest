@@ -11,7 +11,8 @@ export async function validateProof(proofText: string, mission: Mission): Promis
   }
 
   // Feature flag for AI validation (disabled until domain approved)
-  const useAIValidation = process.env.ENABLE_AI_VALIDATION === 'true' && process.env.NODE_ENV === 'production';
+  const useAIValidation =
+    process.env.ENABLE_AI_VALIDATION === 'true' && process.env.NODE_ENV === 'production';
 
   if (useAIValidation) {
     try {
@@ -20,35 +21,40 @@ export async function validateProof(proofText: string, mission: Mission): Promis
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.KIRO_API_KEY}`
+          'Authorization': `Bearer ${process.env.KIRO_API_KEY}`,
         },
         body: JSON.stringify({
           text: proofText,
           context: {
             mission: mission.title,
             village: mission.village,
-            culturalElement: mission.culturalElement
+            culturalElement: mission.culturalElement,
           },
           criteria: [
             'cultural_authenticity',
             'ubuntu_philosophy',
             'community_impact',
-            'proof_quality'
-          ]
+            'proof_quality',
+          ],
         }),
-        signal: AbortSignal.timeout(8000) // 8 second timeout
+        signal: AbortSignal.timeout(8000), // 8 second timeout
       });
 
       if (aiResponse.ok) {
-        const aiResult = await aiResponse.json() as { confidence?: number };
+        const aiResult = (await aiResponse.json()) as { confidence?: number };
         console.log('🤖 AI Validation successful:', aiResult);
         return Math.min(aiResult.confidence || 0.5, 1.0);
       } else {
-        console.warn(`🚫 AI validation HTTP error: ${aiResponse.status} - Domain may not be approved for Devvit`);
+        console.warn(
+          `🚫 AI validation HTTP error: ${aiResponse.status} - Domain may not be approved for Devvit`
+        );
       }
     } catch (error) {
       if (error instanceof TypeError && error.message.includes('fetch')) {
-        console.error('🚫 AI validation failed - Domain not approved for Devvit external requests:', error);
+        console.error(
+          '🚫 AI validation failed - Domain not approved for Devvit external requests:',
+          error
+        );
       } else {
         console.error('🚫 AI validation failed, using enhanced fallback:', error);
       }
@@ -57,7 +63,12 @@ export async function validateProof(proofText: string, mission: Mission): Promis
 
   // Enhanced rule-based validation (primary method for now)
   const score = fallbackValidation(proofText, mission);
-  console.log('📊 Enhanced validation score:', score, 'for proof:', proofText.substring(0, 50) + '...');
+  console.log(
+    '📊 Enhanced validation score:',
+    score,
+    'for proof:',
+    proofText.substring(0, 50) + '...'
+  );
   return score;
 }
 
@@ -71,39 +82,92 @@ function fallbackValidation(proofText: string, mission: Mission): number {
 
   // Village-specific keyword matching
   const missionKeywords = {
-    hope: ['teach', 'learn', 'share', 'education', 'knowledge', 'mentor', 'help', 'wisdom', 'skill', 'tutorial', 'explain'],
-    'green-earth': ['plant', 'clean', 'environment', 'sustainable', 'recycle', 'nature', 'conservation', 'tree', 'garden', 'water', 'energy'],
-    wisdom: ['technology', 'code', 'digital', 'innovation', 'solution', 'app', 'programming', 'computer', 'software', 'tech']
+    hope: [
+      'teach',
+      'learn',
+      'share',
+      'education',
+      'knowledge',
+      'mentor',
+      'help',
+      'wisdom',
+      'skill',
+      'tutorial',
+      'explain',
+    ],
+    'green-earth': [
+      'plant',
+      'clean',
+      'environment',
+      'sustainable',
+      'recycle',
+      'nature',
+      'conservation',
+      'tree',
+      'garden',
+      'water',
+      'energy',
+    ],
+    wisdom: [
+      'technology',
+      'code',
+      'digital',
+      'innovation',
+      'solution',
+      'app',
+      'programming',
+      'computer',
+      'software',
+      'tech',
+    ],
   };
 
   const keywords = missionKeywords[mission.village] || [];
-  const foundKeywords = keywords.filter(keyword =>
-    proofText.toLowerCase().includes(keyword)
-  );
+  const foundKeywords = keywords.filter((keyword) => proofText.toLowerCase().includes(keyword));
 
   score += Math.min(foundKeywords.length * 0.08, 0.2); // Cap keyword bonus
 
   // Ubuntu philosophy indicators
-  const ubuntuIndicators = ['ubuntu', 'community', 'together', 'help', 'share', 'collective', 'we', 'us', 'others'];
-  const ubuntuMatches = ubuntuIndicators.filter(word =>
-    proofText.toLowerCase().includes(word)
-  );
+  const ubuntuIndicators = [
+    'ubuntu',
+    'community',
+    'together',
+    'help',
+    'share',
+    'collective',
+    'we',
+    'us',
+    'others',
+  ];
+  const ubuntuMatches = ubuntuIndicators.filter((word) => proofText.toLowerCase().includes(word));
   score += Math.min(ubuntuMatches.length * 0.05, 0.15);
 
   // Cultural element bonus
   if (mission.culturalElement) {
-    const culturalWords = ['culture', 'tradition', 'kirundi', 'burundi', 'african', 'proverb', 'wisdom'];
-    const culturalMatches = culturalWords.filter(word =>
-      proofText.toLowerCase().includes(word)
-    );
+    const culturalWords = [
+      'culture',
+      'tradition',
+      'kirundi',
+      'burundi',
+      'african',
+      'proverb',
+      'wisdom',
+    ];
+    const culturalMatches = culturalWords.filter((word) => proofText.toLowerCase().includes(word));
     score += culturalMatches.length * 0.05;
   }
 
   // Quality indicators (detailed descriptions)
-  const qualityIndicators = ['because', 'helped', 'impact', 'result', 'learned', 'improved', 'benefit'];
-  const qualityMatches = qualityIndicators.filter(word =>
-    proofText.toLowerCase().includes(word)
-  );
+  const qualityIndicators = [
+    'because',
+    'helped',
+    'impact',
+    'result',
+    'learned',
+    'improved',
+    'benefit',
+  ];
+  const qualityMatches = qualityIndicators.filter((word) => proofText.toLowerCase().includes(word));
   score += Math.min(qualityMatches.length * 0.03, 0.1);
 
   // Bonus for detailed descriptions (length-based quality)
@@ -125,12 +189,12 @@ export async function generateMissions(village: Village, count: number = 3): Pro
     const sampleMissions = await import('../../shared/data/sample-missions.json');
     const villageMissions = sampleMissions[village] || [];
 
-    return villageMissions.slice(0, count).map(mission => ({
+    return villageMissions.slice(0, count).map((mission) => ({
       ...mission,
       village: mission.village as Village,
       proofType: mission.proofType as 'comment' | 'photo' | 'link',
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-      isActive: true
+      isActive: true,
     }));
   } catch (error) {
     console.error('Mission generation error:', error);
@@ -154,7 +218,7 @@ export async function getVillageStats(village: Village): Promise<VillageStats> {
   const [members, tokens, missions] = await Promise.all([
     redis.get(`village:${village}:members`),
     redis.get(`village:${village}:tokens`),
-    redis.get(`village:${village}:missions`)
+    redis.get(`village:${village}:missions`),
   ]);
 
   const totalMembers = members ? parseInt(members) : 0;
@@ -166,7 +230,7 @@ export async function getVillageStats(village: Village): Promise<VillageStats> {
     totalMembers,
     totalTokens,
     completedMissions,
-    level: calculateVillageLevel(totalTokens, completedMissions)
+    level: calculateVillageLevel(totalTokens, completedMissions),
   };
 }
 
@@ -181,7 +245,7 @@ export async function mineUbuntuToken(
 ): Promise<UbuntuToken> {
   const startTime = Date.now();
 
-  const previousHash = await redis.get('latest_block_hash') || '0000000000000000';
+  const previousHash = (await redis.get('latest_block_hash')) || '0000000000000000';
   const difficulty = Math.max(1, 4 - Math.floor(validationScore * 3));
   const target = '0'.repeat(difficulty);
 
@@ -207,7 +271,7 @@ export async function mineUbuntuToken(
     nonce,
     previousHash,
     difficulty,
-    miningTime
+    miningTime,
   };
 
   await redis.set('latest_block_hash', blockHash);
@@ -222,16 +286,19 @@ export async function mineUbuntuToken(
  */
 export async function getAdvancedLeaderboard(): Promise<{
   villages: VillageStats[];
-  topUsers: Array<{ username: string; village: Village; tokens: number; level: number; }>;
+  topUsers: Array<{ username: string; village: Village; tokens: number; level: number }>;
 }> {
   try {
     const villages = await Promise.all([
       getVillageStats('hope'),
       getVillageStats('green-earth'),
-      getVillageStats('wisdom')
+      getVillageStats('wisdom'),
     ]);
 
-    const topUserIds = await redis.zRange('user_tokens_global', 0, 9, { by: 'rank', reverse: true });
+    const topUserIds = await redis.zRange('user_tokens_global', 0, 9, {
+      by: 'rank',
+      reverse: true,
+    });
     const topUsers = [];
 
     for (const userId of topUserIds) {
@@ -242,7 +309,7 @@ export async function getAdvancedLeaderboard(): Promise<{
           username: user.username,
           village: user.village,
           tokens: user.tokens,
-          level: user.level
+          level: user.level,
         });
       }
     }
@@ -257,11 +324,15 @@ export async function getAdvancedLeaderboard(): Promise<{
 /**
  * Update user rankings in Redis sorted sets
  */
-export async function updateUserRankings(userId: string, tokens: number, village: Village): Promise<void> {
+export async function updateUserRankings(
+  userId: string,
+  tokens: number,
+  village: Village
+): Promise<void> {
   try {
     await Promise.all([
       redis.zAdd('user_tokens_global', { score: tokens, member: userId }),
-      redis.zAdd(`user_tokens_${village}`, { score: tokens, member: userId })
+      redis.zAdd(`user_tokens_${village}`, { score: tokens, member: userId }),
     ]);
   } catch (error) {
     console.error('Ranking update error:', error);

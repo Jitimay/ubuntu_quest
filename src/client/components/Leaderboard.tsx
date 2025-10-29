@@ -1,4 +1,4 @@
-import { VillageStats, User } from '../../shared/types/api';
+import { VillageStats } from '../../shared/types/api';
 
 interface LeaderboardProps {
   villages: VillageStats[];
@@ -14,41 +14,48 @@ export const Leaderboard = ({ villages, topUsers = [] }: LeaderboardProps) => {
   const sortedVillages = [...villages].sort((a, b) => b.totalTokens - a.totalTokens);
 
   const villageInfo = {
-    hope: { 
-      name: 'Hope Village', 
-      emoji: '🌱', 
+    hope: {
+      name: 'Hope Village',
+      emoji: '🌱',
       color: 'from-green-400 to-emerald-600',
-      focus: 'Education & Knowledge'
+      focus: 'Education & Knowledge',
     },
-    'green-earth': { 
-      name: 'Green Earth Village', 
-      emoji: '🌍', 
+    'green-earth': {
+      name: 'Green Earth Village',
+      emoji: '🌍',
       color: 'from-emerald-400 to-teal-600',
-      focus: 'Environment & Sustainability'
+      focus: 'Environment & Sustainability',
     },
-    wisdom: { 
-      name: 'Wisdom Village', 
-      emoji: '💡', 
+    wisdom: {
+      name: 'Wisdom Village',
+      emoji: '💡',
       color: 'from-blue-400 to-indigo-600',
-      focus: 'Technology & Innovation'
-    }
+      focus: 'Technology & Innovation',
+    },
   };
 
   const getRankEmoji = (index: number) => {
     switch (index) {
-      case 0: return '🥇';
-      case 1: return '🥈';
-      case 2: return '🥉';
-      default: return `#${index + 1}`;
+      case 0:
+        return '🥇';
+      case 1:
+        return '🥈';
+      case 2:
+        return '🥉';
+      default:
+        return `#${index + 1}`;
     }
   };
 
   const getTotalStats = () => {
-    return villages.reduce((acc, village) => ({
-      totalMembers: acc.totalMembers + village.totalMembers,
-      totalTokens: acc.totalTokens + village.totalTokens,
-      totalMissions: acc.totalMissions + village.completedMissions
-    }), { totalMembers: 0, totalTokens: 0, totalMissions: 0 });
+    return villages.reduce(
+      (acc, village) => ({
+        totalMembers: acc.totalMembers + village.totalMembers,
+        totalTokens: acc.totalTokens + village.totalTokens,
+        totalMissions: acc.totalMissions + village.completedMissions,
+      }),
+      { totalMembers: 0, totalTokens: 0, totalMissions: 0 }
+    );
   };
 
   const totalStats = getTotalStats();
@@ -84,10 +91,10 @@ export const Leaderboard = ({ villages, topUsers = [] }: LeaderboardProps) => {
         {sortedVillages.map((village, index) => {
           const info = villageInfo[village.village];
           const isFirst = index === 0;
-          const maxMembers = Math.max(...villages.map(v => v.totalMembers), 1);
-          const maxTokens = Math.max(...villages.map(v => v.totalTokens), 1);
-          const maxMissions = Math.max(...villages.map(v => v.completedMissions), 1);
-          
+          const maxMembers = Math.max(...villages.map((v) => v.totalMembers), 1);
+          const maxTokens = Math.max(...villages.map((v) => v.totalTokens), 1);
+          const maxMissions = Math.max(...villages.map((v) => v.completedMissions), 1);
+
           return (
             <div
               key={village.village}
@@ -107,14 +114,14 @@ export const Leaderboard = ({ villages, topUsers = [] }: LeaderboardProps) => {
                       <p className="opacity-90">{info.focus}</p>
                     </div>
                   </div>
-                  
+
                   <div className="text-right">
                     <div className="text-3xl font-bold mb-1">{village.level}</div>
                     <div className="text-sm opacity-90">Village Level</div>
                   </div>
                 </div>
               </div>
-              
+
               <div className="p-6">
                 <div className="grid md:grid-cols-3 gap-6">
                   <div className="text-center">
@@ -123,35 +130,41 @@ export const Leaderboard = ({ villages, topUsers = [] }: LeaderboardProps) => {
                     </div>
                     <div className="text-sm text-gray-500">Members</div>
                     <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-                      <div 
-                        className="bg-blue-600 h-2 rounded-full" 
-                        style={{ width: `${Math.min((village.totalMembers / maxMembers) * 100, 100)}%` }}
+                      <div
+                        className="bg-blue-600 h-2 rounded-full"
+                        style={{
+                          width: `${Math.min((village.totalMembers / maxMembers) * 100, 100)}%`,
+                        }}
                       ></div>
                     </div>
                   </div>
-                  
+
                   <div className="text-center">
                     <div className="text-2xl font-bold text-gray-900 mb-1">
                       {village.totalTokens}
                     </div>
                     <div className="text-sm text-gray-500">Ubuntu Tokens</div>
                     <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-                      <div 
-                        className="bg-green-600 h-2 rounded-full" 
-                        style={{ width: `${Math.min((village.totalTokens / maxTokens) * 100, 100)}%` }}
+                      <div
+                        className="bg-green-600 h-2 rounded-full"
+                        style={{
+                          width: `${Math.min((village.totalTokens / maxTokens) * 100, 100)}%`,
+                        }}
                       ></div>
                     </div>
                   </div>
-                  
+
                   <div className="text-center">
                     <div className="text-2xl font-bold text-gray-900 mb-1">
                       {village.completedMissions}
                     </div>
                     <div className="text-sm text-gray-500">Missions Completed</div>
                     <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-                      <div 
-                        className="bg-purple-600 h-2 rounded-full" 
-                        style={{ width: `${Math.min((village.completedMissions / maxMissions) * 100, 100)}%` }}
+                      <div
+                        className="bg-purple-600 h-2 rounded-full"
+                        style={{
+                          width: `${Math.min((village.completedMissions / maxMissions) * 100, 100)}%`,
+                        }}
                       ></div>
                     </div>
                   </div>
@@ -173,19 +186,18 @@ export const Leaderboard = ({ villages, topUsers = [] }: LeaderboardProps) => {
                   const villageInfo = {
                     hope: { emoji: '🌱', color: 'text-green-600' },
                     'green-earth': { emoji: '🌍', color: 'text-blue-600' },
-                    wisdom: { emoji: '💡', color: 'text-purple-600' }
+                    wisdom: { emoji: '💡', color: 'text-purple-600' },
                   };
                   const info = villageInfo[user.village];
-                  
+
                   return (
-                    <div key={user.username} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div
+                      key={user.username}
+                      className="flex items-center justify-between p-4 bg-gray-50 rounded-lg"
+                    >
                       <div className="flex items-center space-x-4">
-                        <div className="text-2xl font-bold text-gray-400">
-                          {index + 1}
-                        </div>
-                        <div className={`text-2xl ${info.color}`}>
-                          {info.emoji}
-                        </div>
+                        <div className="text-2xl font-bold text-gray-400">{index + 1}</div>
+                        <div className={`text-2xl ${info.color}`}>{info.emoji}</div>
                         <div>
                           <div className="font-semibold text-gray-900">{user.username}</div>
                           <div className="text-sm text-gray-600 capitalize">
@@ -210,7 +222,8 @@ export const Leaderboard = ({ villages, topUsers = [] }: LeaderboardProps) => {
       <div className="mt-12 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl p-8 text-center">
         <h3 className="text-2xl font-bold mb-4">Ubuntu in Action</h3>
         <p className="text-lg mb-4">
-          Every village success strengthens the entire community. When one village grows, we all grow.
+          Every village success strengthens the entire community. When one village grows, we all
+          grow.
         </p>
         <p className="opacity-90">
           If you want to go fast, go alone. If you want to go far, go together. - African Proverb

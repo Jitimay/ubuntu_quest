@@ -63,17 +63,11 @@ export const CulturalWisdom = () => {
           </div>
 
           {showKirundi && (
-            <div className="text-amber-800 font-medium mb-1 italic">
-              "{currentProverb.kirundi}"
-            </div>
+            <div className="text-amber-800 font-medium mb-1 italic">"{currentProverb.kirundi}"</div>
           )}
 
-          <div className="text-amber-700 text-sm mb-2 font-medium">
-            "{currentProverb.english}"
-          </div>
-          <div className="text-amber-600 text-sm">
-            {currentProverb.meaning}
-          </div>
+          <div className="text-amber-700 text-sm mb-2 font-medium">"{currentProverb.english}"</div>
+          <div className="text-amber-600 text-sm">{currentProverb.meaning}</div>
         </div>
       )}
 

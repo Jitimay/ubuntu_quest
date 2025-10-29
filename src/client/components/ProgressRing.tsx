@@ -1,3 +1,5 @@
+import React from 'react';
+
 interface ProgressRingProps {
   progress: number; // 0-100
   size?: number;
@@ -6,12 +8,12 @@ interface ProgressRingProps {
   children?: React.ReactNode;
 }
 
-export const ProgressRing = ({ 
-  progress, 
-  size = 120, 
-  strokeWidth = 8, 
+export const ProgressRing = ({
+  progress,
+  size = 120,
+  strokeWidth = 8,
   color = '#3B82F6',
-  children 
+  children,
 }: ProgressRingProps) => {
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
@@ -20,11 +22,7 @@ export const ProgressRing = ({
 
   return (
     <div className="relative inline-flex items-center justify-center">
-      <svg
-        height={size}
-        width={size}
-        className="transform -rotate-90"
-      >
+      <svg height={size} width={size} className="transform -rotate-90">
         {/* Background circle */}
         <circle
           stroke="#E5E7EB"
@@ -48,11 +46,9 @@ export const ProgressRing = ({
           className="transition-all duration-500 ease-in-out"
         />
       </svg>
-      
+
       {/* Center content */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        {children}
-      </div>
+      <div className="absolute inset-0 flex items-center justify-center">{children}</div>
     </div>
   );
 };

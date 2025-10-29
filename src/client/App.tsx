@@ -13,10 +13,10 @@ export const App = () => {
   const [currentView, setCurrentView] = useState<GameView>('village-selection');
 
   useEffect(() => {
-    if (gameState.user?.village) {
+    if (gameState.user?.village && currentView === 'village-selection') {
       setCurrentView('missions');
     }
-  }, [gameState.user]);
+  }, [gameState.user, currentView]);
 
   if (loading) {
     return (
@@ -36,7 +36,7 @@ export const App = () => {
           <div className="text-red-600 text-4xl mb-4">⚠️</div>
           <h2 className="text-xl font-bold text-red-800 mb-2">Connection Error</h2>
           <p className="text-red-600">{error}</p>
-          <button 
+          <button
             onClick={() => window.location.reload()}
             className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
           >
@@ -60,7 +60,7 @@ export const App = () => {
                 <p className="text-sm text-gray-600">"I am because we are"</p>
               </div>
             </div>
-            
+
             {gameState.user && (
               <div className="flex items-center space-x-4">
                 <div className="text-right">
@@ -84,7 +84,7 @@ export const App = () => {
               {[
                 { id: 'missions', label: 'Missions', icon: '🎯' },
                 { id: 'leaderboard', label: 'Villages', icon: '🏆' },
-                { id: 'profile', label: 'Profile', icon: '👤' }
+                { id: 'profile', label: 'Profile', icon: '👤' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -107,30 +107,26 @@ export const App = () => {
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 py-6">
         {!gameState.user?.village && currentView === 'village-selection' && (
-          <VillageSelection 
+          <VillageSelection
             villages={gameState.villages}
-            onVillageSelect={(village: Village) => {
-              // This will be handled by the hook automatically
-              console.log('Village selected:', village);
+            onVillageSelect={(_villages: Village[]) => {
+              // Seamlessly navigate to missions after village selection
+              setCurrentView('missions');
             }}
           />
         )}
-        
+
         {gameState.user?.village && currentView === 'missions' && (
-          <MissionBoard 
+          <MissionBoard
             missions={gameState.activeMissions}
             userVillage={gameState.user.village}
             completedMissions={gameState.user.completedMissions}
           />
         )}
-        
-        {currentView === 'leaderboard' && (
-          <Leaderboard villages={gameState.villages} />
-        )}
-        
-        {currentView === 'profile' && gameState.user && (
-          <UserProfile user={gameState.user} />
-        )}
+
+        {currentView === 'leaderboard' && <Leaderboard villages={gameState.villages} />}
+
+        {currentView === 'profile' && gameState.user && <UserProfile user={gameState.user} />}
       </main>
 
       {/* Ubuntu Philosophy Footer */}

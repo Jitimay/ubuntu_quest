@@ -11,7 +11,7 @@
       "isActive": true
     },
     {
-      "id": "hope_002", 
+      "id": "hope_002",
       "village": "hope",
       "title": "Teach a Digital Skill",
       "description": "Help someone learn a new digital skill - from basic smartphone use to advanced coding. Document your teaching session.",
@@ -22,7 +22,7 @@
     },
     {
       "id": "hope_003",
-      "village": "hope", 
+      "village": "hope",
       "title": "Create Educational Content",
       "description": "Write a simple tutorial or create educational content about something you know well. Share knowledge to empower others.",
       "points": 25,
@@ -64,7 +64,7 @@
     },
     {
       "id": "green_002",
-      "village": "green-earth", 
+      "village": "green-earth",
       "title": "Community Clean-Up",
       "description": "Organize or participate in cleaning your neighborhood, local park, or community space. Document the before and after.",
       "points": 25,

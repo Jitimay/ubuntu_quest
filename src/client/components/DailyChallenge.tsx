@@ -7,7 +7,11 @@ interface DailyChallengeProps {
   onMissionSelect: (mission: Mission) => void;
 }
 
-export const DailyChallenge = ({ userVillage, completedMissions, onMissionSelect }: DailyChallengeProps) => {
+export const DailyChallenge = ({
+  userVillage,
+  completedMissions,
+  onMissionSelect,
+}: DailyChallengeProps) => {
   const [timeLeft, setTimeLeft] = useState<string>('');
   const [dailyChallenge, setDailyChallenge] = useState<Mission | null>(null);
 
@@ -15,41 +19,44 @@ export const DailyChallenge = ({ userVillage, completedMissions, onMissionSelect
   useEffect(() => {
     const today = new Date().toDateString();
     const challengeId = `daily_${userVillage}_${today}`;
-    
+
     const challenges = {
       hope: {
         id: challengeId,
         village: userVillage,
         title: 'Daily Wisdom Share',
-        description: 'Share a piece of knowledge or teach someone something new today. Document how you helped someone learn.',
+        description:
+          'Share a piece of knowledge or teach someone something new today. Document how you helped someone learn.',
         points: 30,
         proofType: 'comment' as const,
         culturalElement: 'Ubuntu principle: Knowledge shared multiplies wisdom',
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-        isActive: true
+        isActive: true,
       },
       'green-earth': {
         id: challengeId,
         village: userVillage,
         title: 'Daily Earth Action',
-        description: 'Take one action to help the environment today - plant, clean, conserve, or educate others about sustainability.',
+        description:
+          'Take one action to help the environment today - plant, clean, conserve, or educate others about sustainability.',
         points: 30,
         proofType: 'photo' as const,
         culturalElement: 'Burundian wisdom: The earth feeds those who feed it',
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-        isActive: true
+        isActive: true,
       },
       wisdom: {
         id: challengeId,
         village: userVillage,
         title: 'Daily Tech Bridge',
-        description: 'Help someone with technology today - teach a digital skill, fix a problem, or share a useful resource.',
+        description:
+          'Help someone with technology today - teach a digital skill, fix a problem, or share a useful resource.',
         points: 30,
         proofType: 'comment' as const,
         culturalElement: 'Technology as extension of Ubuntu philosophy',
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-        isActive: true
-      }
+        isActive: true,
+      },
     };
 
     setDailyChallenge(challenges[userVillage]);
@@ -62,17 +69,17 @@ export const DailyChallenge = ({ userVillage, completedMissions, onMissionSelect
       const tomorrow = new Date(now);
       tomorrow.setDate(tomorrow.getDate() + 1);
       tomorrow.setHours(0, 0, 0, 0);
-      
+
       const diff = tomorrow.getTime() - now.getTime();
       const hours = Math.floor(diff / (1000 * 60 * 60));
       const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      
+
       setTimeLeft(`${hours}h ${minutes}m`);
     };
 
     updateTimer();
     const interval = setInterval(updateTimer, 60000); // Update every minute
-    
+
     return () => clearInterval(interval);
   }, []);
 
@@ -82,7 +89,7 @@ export const DailyChallenge = ({ userVillage, completedMissions, onMissionSelect
   const villageColors = {
     hope: 'from-green-400 to-emerald-600',
     'green-earth': 'from-blue-400 to-green-600',
-    wisdom: 'from-purple-400 to-blue-600'
+    wisdom: 'from-purple-400 to-blue-600',
   };
 
   return (
@@ -97,7 +104,7 @@ export const DailyChallenge = ({ userVillage, completedMissions, onMissionSelect
               <p className="text-sm opacity-90">Special mission for today</p>
             </div>
           </div>
-          
+
           <div className="text-right">
             <div className="text-sm opacity-90">Resets in</div>
             <div className="text-lg font-bold">{timeLeft}</div>
@@ -135,7 +142,11 @@ export const DailyChallenge = ({ userVillage, completedMissions, onMissionSelect
           {isCompleted ? (
             <div className="flex items-center text-green-600">
               <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                <path
+                  fillRule="evenodd"
+                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                  clipRule="evenodd"
+                />
               </svg>
               <span className="font-medium">Completed!</span>
             </div>

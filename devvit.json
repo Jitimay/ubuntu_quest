@@ -37,12 +37,13 @@
       "endpoint": "/internal/cron/generate-daily-missions"
     },
     {
-      "name": "village-stats-updater", 
+      "name": "village-stats-updater",
       "cron": "*/15 * * * *",
       "endpoint": "/internal/cron/update-village-stats"
     }
   ],
   "dev": {
     "subreddit": "ubuntuquest_dev"
-  }
+  },
+  "realms": ["public"]
 }

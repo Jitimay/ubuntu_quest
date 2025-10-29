@@ -16,13 +16,17 @@ export const MissionCard = ({ mission, isCompleted, isMyVillage }: MissionCardPr
 
   const villageInfo = {
     hope: { name: 'Hope Village', emoji: '🌱', color: 'bg-green-100 text-green-800' },
-    'green-earth': { name: 'Green Earth Village', emoji: '🌍', color: 'bg-emerald-100 text-emerald-800' },
-    wisdom: { name: 'Wisdom Village', emoji: '💡', color: 'bg-blue-100 text-blue-800' }
+    'green-earth': {
+      name: 'Green Earth Village',
+      emoji: '🌍',
+      color: 'bg-emerald-100 text-emerald-800',
+    },
+    wisdom: { name: 'Wisdom Village', emoji: '💡', color: 'bg-blue-100 text-blue-800' },
   };
 
   const handleSubmitProof = async () => {
     if (!proofText.trim()) return;
-    
+
     setIsSubmitting(true);
     const success = await submitProof(mission.id, proofText);
     if (success) {
@@ -34,22 +38,30 @@ export const MissionCard = ({ mission, isCompleted, isMyVillage }: MissionCardPr
 
   const getProofTypeLabel = (type: string) => {
     switch (type) {
-      case 'comment': return 'Text Description';
-      case 'photo': return 'Photo Evidence';
-      case 'link': return 'Link/URL';
-      default: return 'Proof';
+      case 'comment':
+        return 'Text Description';
+      case 'photo':
+        return 'Photo Evidence';
+      case 'link':
+        return 'Link/URL';
+      default:
+        return 'Proof';
     }
   };
 
   return (
     <>
-      <div className={`bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-200 hover:shadow-xl ${
-        isCompleted ? 'opacity-75' : 'hover:scale-105'
-      }`}>
+      <div
+        className={`bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-200 hover:shadow-xl ${
+          isCompleted ? 'opacity-75' : 'hover:scale-105'
+        }`}
+      >
         {/* Header */}
         <div className="p-6 pb-4">
           <div className="flex items-start justify-between mb-3">
-            <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${villageInfo[mission.village].color}`}>
+            <span
+              className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${villageInfo[mission.village].color}`}
+            >
               {villageInfo[mission.village].emoji} {villageInfo[mission.village].name}
             </span>
             <div className="flex items-center space-x-2">
@@ -57,7 +69,7 @@ export const MissionCard = ({ mission, isCompleted, isMyVillage }: MissionCardPr
               <span className="text-sm text-gray-500">tokens</span>
             </div>
           </div>
-          
+
           <h3 className="text-xl font-bold text-gray-900 mb-2">{mission.title}</h3>
           <p className="text-gray-600 leading-relaxed">{mission.description}</p>
         </div>
@@ -80,11 +92,15 @@ export const MissionCard = ({ mission, isCompleted, isMyVillage }: MissionCardPr
             <div className="text-sm text-gray-500">
               Proof: {getProofTypeLabel(mission.proofType)}
             </div>
-            
+
             {isCompleted ? (
               <div className="flex items-center text-green-600">
                 <svg className="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  <path
+                    fillRule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clipRule="evenodd"
+                  />
                 </svg>
                 Completed
               </div>
@@ -116,15 +132,20 @@ export const MissionCard = ({ mission, isCompleted, isMyVillage }: MissionCardPr
                 className="text-gray-400 hover:text-gray-600"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>
-            
+
             <div className="mb-4">
               <h4 className="font-medium text-gray-900 mb-2">{mission.title}</h4>
               <p className="text-sm text-gray-600 mb-4">{mission.description}</p>
-              
+
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Describe your good deed ({getProofTypeLabel(mission.proofType)})
               </label>
@@ -136,7 +157,7 @@ export const MissionCard = ({ mission, isCompleted, isMyVillage }: MissionCardPr
                 rows={4}
               />
             </div>
-            
+
             <div className="flex space-x-3">
               <button
                 onClick={() => setShowProofModal(false)}

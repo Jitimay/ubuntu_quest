@@ -1,5 +1,5 @@
 import { User } from '../../shared/types/api';
-import { ACHIEVEMENTS, Achievement } from '../../shared/types/achievements';
+import { ACHIEVEMENTS } from '../../shared/types/achievements';
 
 export function checkAchievements(user: User): string[] {
   const newAchievements: string[] = [];
@@ -39,13 +39,13 @@ export function checkAchievements(user: User): string[] {
 export function updateUserStreak(user: User): User {
   const today = new Date();
   const lastActive = new Date(user.lastActiveDate);
-  
+
   // Check if it's a new day
   const isNewDay = today.toDateString() !== lastActive.toDateString();
-  
+
   if (isNewDay) {
     const daysDiff = Math.floor((today.getTime() - lastActive.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     if (daysDiff === 1) {
       // Consecutive day - increment streak
       user.streak = (user.streak || 0) + 1;
@@ -53,9 +53,9 @@ export function updateUserStreak(user: User): User {
       // Missed days - reset streak
       user.streak = 1;
     }
-    
+
     user.lastActiveDate = today;
   }
-  
+
   return user;
 }
