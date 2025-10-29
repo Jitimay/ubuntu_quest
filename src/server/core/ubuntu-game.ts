@@ -11,7 +11,7 @@ export async function validateProof(proofText: string, mission: Mission): Promis
   }
 
   // Feature flag for AI validation (disabled until domain approved)
-  const useAIValidation = process.env.ENABLE_AI_VALIDATION === 'true';
+  const useAIValidation = process.env.ENABLE_AI_VALIDATION === 'true' && process.env.NODE_ENV === 'production';
 
   if (useAIValidation) {
     try {
@@ -43,9 +43,15 @@ export async function validateProof(proofText: string, mission: Mission): Promis
         const aiResult = await aiResponse.json() as { confidence?: number };
         console.log('🤖 AI Validation successful:', aiResult);
         return Math.min(aiResult.confidence || 0.5, 1.0);
+      } else {
+        console.warn(`🚫 AI validation HTTP error: ${aiResponse.status} - Domain may not be approved for Devvit`);
       }
     } catch (error) {
-      console.error('🚫 AI validation failed, using enhanced fallback:', error);
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        console.error('🚫 AI validation failed - Domain not approved for Devvit external requests:', error);
+      } else {
+        console.error('🚫 AI validation failed, using enhanced fallback:', error);
+      }
     }
   }
 
@@ -99,6 +105,14 @@ function fallbackValidation(proofText: string, mission: Mission): number {
     proofText.toLowerCase().includes(word)
   );
   score += Math.min(qualityMatches.length * 0.03, 0.1);
+
+  // Bonus for detailed descriptions (length-based quality)
+  if (proofText.length > 200) score += 0.05;
+  if (proofText.length > 300) score += 0.05;
+
+  // Penalty for very short or generic responses
+  if (proofText.length < 50) score *= 0.8;
+  if (proofText.toLowerCase().includes('i did') && proofText.length < 100) score *= 0.9;
 
   return Math.min(score, 1.0);
 }

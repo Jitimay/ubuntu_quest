@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Mission, Village } from '../../shared/types/api';
 import { useUbuntuGame } from '../hooks/useUbuntuGame';
 import { MissionTimer } from './MissionTimer';
@@ -40,6 +40,16 @@ export const MissionBoard = ({ missions, userVillage, completedMissions }: Missi
     allAvailableMissions;
   const completedMissionsList = villageMissions.filter(mission => completedMissions.includes(mission.id));
 
+  // Auto-dismiss notification after 6 seconds
+  useEffect(() => {
+    if (submitMessage) {
+      const timer = setTimeout(() => {
+        setSubmitMessage(null);
+      }, 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [submitMessage]);
+
   const handleSubmitProof = async () => {
     if (!selectedMission || !proofText.trim()) return;
 
@@ -50,9 +60,19 @@ export const MissionBoard = ({ missions, userVillage, completedMissions }: Missi
       const result = await submitProof(selectedMission.id, proofText.trim());
       
       if (result.success) {
-        setSubmitMessage({ type: 'success', text: result.message });
+        // Show detailed success notification
+        const tokenInfo = result.token ? `\n🪙 Ubuntu Token mined!\n⚡ ${result.token.validationScore.toFixed(2)} validation score\n🎯 ${selectedMission.points} tokens earned` : '';
+        setSubmitMessage({ 
+          type: 'success', 
+          text: `${result.message}${tokenInfo}` 
+        });
         setSelectedMission(null);
         setProofText('');
+        
+        // Refresh page after 4 seconds to show updated tokens and level
+        setTimeout(() => {
+          window.location.reload();
+        }, 4000);
       } else {
         setSubmitMessage({ type: 'error', text: result.message });
       }
@@ -92,6 +112,32 @@ export const MissionBoard = ({ missions, userVillage, completedMissions }: Missi
 
   return (
     <div className="max-w-4xl mx-auto">
+      {/* Success/Error Notification Popup */}
+      {submitMessage && (
+        <div className={`fixed top-4 left-1/2 transform -translate-x-1/2 z-50 max-w-md w-full mx-4 p-4 rounded-lg shadow-lg ${
+          submitMessage.type === 'success' 
+            ? 'bg-green-100 border border-green-400 text-green-800' 
+            : 'bg-red-100 border border-red-400 text-red-800'
+        }`}>
+          <div className="flex items-start">
+            <div className="flex-shrink-0">
+              {submitMessage.type === 'success' ? '✅' : '❌'}
+            </div>
+            <div className="ml-3 flex-1">
+              <p className="text-sm font-medium whitespace-pre-line">
+                {submitMessage.text}
+              </p>
+            </div>
+            <button
+              onClick={() => setSubmitMessage(null)}
+              className="ml-4 text-gray-400 hover:text-gray-600"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="text-center mb-8">
         <div className={`inline-flex items-center px-6 py-3 rounded-full bg-gradient-to-r ${villageColors[userVillage]} text-white mb-4`}>

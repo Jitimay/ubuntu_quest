@@ -19,11 +19,10 @@ import {
   getAdvancedLeaderboard,
   updateUserRankings
 } from './core/ubuntu-game';
-import { ACHIEVEMENTS } from '../shared/types/achievements';
 import { checkAchievements, updateUserStreak } from './core/achievements';
 import * as sampleMissionsData from '../shared/data/sample-missions.json';
 
-const sampleMissions = sampleMissionsData as {
+const sampleMissions = (sampleMissionsData as any).default || sampleMissionsData as {
   hope: any[];
   'green-earth': any[];
   wisdom: any[];
@@ -43,7 +42,8 @@ const router = express.Router();
 router.get<{ postId: string }, InitResponse | { status: string; message: string }>(
   '/api/init',
   async (_req, res): Promise<void> => {
-    const { postId } = context;
+    // Get postId from context, with fallback for development
+    const postId = context.postId || 'dev-post-' + Date.now();
 
     if (!postId) {
       console.error('API Init Error: postId not found in devvit context');
@@ -74,11 +74,24 @@ router.get<{ postId: string }, InitResponse | { status: string; message: string 
       ]);
 
       // Get active missions (using sample data for now)
-      const activeMissions: Mission[] = [
-        ...sampleMissions.hope.slice(0, 2),
-        ...sampleMissions['green-earth'].slice(0, 2),
-        ...sampleMissions.wisdom.slice(0, 2)
-      ].map(mission => ({
+      console.log('Sample missions data:', JSON.stringify(sampleMissions, null, 2));
+      const activeMissions: Mission[] = [];
+      
+      // Safely get missions from each village
+      if (sampleMissions.hope && Array.isArray(sampleMissions.hope)) {
+        activeMissions.push(...sampleMissions.hope.slice(0, 2));
+      }
+      if (sampleMissions['green-earth'] && Array.isArray(sampleMissions['green-earth'])) {
+        activeMissions.push(...sampleMissions['green-earth'].slice(0, 2));
+      }
+      if (sampleMissions.wisdom && Array.isArray(sampleMissions.wisdom)) {
+        activeMissions.push(...sampleMissions.wisdom.slice(0, 2));
+      }
+      
+      console.log('Active missions loaded:', activeMissions.length);
+      
+      // Map to proper Mission format
+      const formattedMissions = activeMissions.map(mission => ({
         ...mission,
         village: mission.village as Village,
         proofType: mission.proofType as 'comment' | 'photo' | 'link',
@@ -91,7 +104,7 @@ router.get<{ postId: string }, InitResponse | { status: string; message: string 
         postId: postId,
         user,
         villages,
-        activeMissions
+        activeMissions: formattedMissions
       });
     } catch (error) {
       console.error(`API Init Error for post ${postId}:`, error);
@@ -198,8 +211,57 @@ router.post<{}, SubmitProofResponse | { status: string; message: string }, { mis
         return;
       }
 
-      // Find mission details
-      const allMissions = [...sampleMissions.hope, ...sampleMissions['green-earth'], ...sampleMissions.wisdom];
+      // Find mission details - check both static missions and daily challenges
+      const allMissions = [];
+      if (sampleMissions.hope && Array.isArray(sampleMissions.hope)) {
+        allMissions.push(...sampleMissions.hope);
+      }
+      if (sampleMissions['green-earth'] && Array.isArray(sampleMissions['green-earth'])) {
+        allMissions.push(...sampleMissions['green-earth']);
+      }
+      if (sampleMissions.wisdom && Array.isArray(sampleMissions.wisdom)) {
+        allMissions.push(...sampleMissions.wisdom);
+      }
+
+      // Add daily challenges if mission ID starts with 'daily_'
+      if (missionId.startsWith('daily_')) {
+        const today = new Date().toDateString();
+        const dailyChallenges = {
+          [`daily_hope_${today}`]: {
+            id: `daily_hope_${today}`,
+            village: 'hope',
+            title: 'Daily Wisdom Share',
+            description: 'Share a piece of knowledge or teach someone something new today.',
+            points: 30,
+            proofType: 'comment',
+            culturalElement: 'Ubuntu principle: Knowledge shared multiplies wisdom'
+          },
+          [`daily_green-earth_${today}`]: {
+            id: `daily_green-earth_${today}`,
+            village: 'green-earth',
+            title: 'Daily Earth Action',
+            description: 'Take one action to help the environment today.',
+            points: 30,
+            proofType: 'photo',
+            culturalElement: 'Burundian wisdom: The earth feeds those who feed it'
+          },
+          [`daily_wisdom_${today}`]: {
+            id: `daily_wisdom_${today}`,
+            village: 'wisdom',
+            title: 'Daily Tech Bridge',
+            description: 'Help someone with technology today - teach a digital skill, fix a problem, or share a useful resource.',
+            points: 30,
+            proofType: 'comment',
+            culturalElement: 'Technology as extension of Ubuntu philosophy'
+          }
+        };
+        
+        if (dailyChallenges[missionId]) {
+          allMissions.push(dailyChallenges[missionId]);
+        }
+      }
+      
+      console.log('Looking for mission:', missionId, 'in', allMissions.length, 'missions');
       const mission = allMissions.find(m => m.id === missionId);
       
       if (!mission) {
@@ -396,7 +458,17 @@ router.post('/api/submit-proof-photo', async (req, res): Promise<void> => {
     }
 
     // Find mission details
-    const allMissions = [...sampleMissions.hope, ...sampleMissions['green-earth'], ...sampleMissions.wisdom];
+    const allMissions = [];
+    if (sampleMissions.hope && Array.isArray(sampleMissions.hope)) {
+      allMissions.push(...sampleMissions.hope);
+    }
+    if (sampleMissions['green-earth'] && Array.isArray(sampleMissions['green-earth'])) {
+      allMissions.push(...sampleMissions['green-earth']);
+    }
+    if (sampleMissions.wisdom && Array.isArray(sampleMissions.wisdom)) {
+      allMissions.push(...sampleMissions.wisdom);
+    }
+    
     const mission = allMissions.find(m => m.id === missionId);
     
     if (!mission) {
